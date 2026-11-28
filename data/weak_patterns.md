@@ -6,11 +6,11 @@ Record only observed errors. One row per category from `data/pattern_categories.
 | --- | --- | --- | --- | --- |
 | article | 130 | 2026-11-27 | I'll send the update before the end of the day. | S-20261122-002, S-20261108-003, S-20261118-001, S-20261127-001, S-20261125-001 |
 | preposition | 82 | 2026-11-27 | Could you share your screen during the meeting? | S-20261121-001, S-20261117-002, S-20261123-001, S-20261118-002, S-20261127-001 |
-| verb-pattern | 121 | 2026-11-27 | This report has to be completed before Friday. | S-20261122-002, S-20261123-001, S-20261123-002, S-20261028-001, S-20261119-001 |
-| word-choice | 241 | 2026-11-27 | I am not sure who is responsible for this part of the project. | S-20261024-008, S-20261115-002, S-20261011-007, S-20261024-012, S-20261028-001 |
+| verb-pattern | 123 | 2026-11-28 | This report has to be completed before Friday. | S-20261123-001, S-20261123-002, S-20261119-001, S-20261122-002, S-20261028-001 |
+| word-choice | 245 | 2026-11-28 | I am not sure who is responsible for this part of the project. | S-20261024-012, S-20261128-001, S-20261108-001, S-20261108-003, S-20261028-001 |
 | collocation | 34 | 2026-11-27 | The meeting has been postponed until next week. | S-20261108-001, S-20261127-001, S-20261125-001, S-20261125-002, S-20261115-002 |
 | tense-aspect | 57 | 2026-11-27 | This update needs to be approved before we continue. | S-20261119-002, S-20261111-002, S-20261018-005, S-20261020-003, S-20261024-012 |
 | number-fidelity | 56 | 2026-11-26 | This train ticket needs to be changed before we leave tomorrow morning. | S-20261016-001, S-20261027-002, S-20261103-002, S-20261126-002, S-20261108-003 |
 | time-preposition | 40 | 2026-11-24 | Last weekend, I tried making a cake for the first time, and it tasted better than I expected. | S-20261108-010, S-20261020-005, S-20261023-003, S-20261104-001, S-20261111-002 |
 | subject-verb | 31 | 2026-11-26 | This train ticket needs to be changed before we leave tomorrow morning. | S-20261016-002, S-20261102-002, S-20261011-009, S-20261110-001, S-20261031-002 |
-| word-order | 41 | 2026-11-27 | How long have you been working at this company, and where did you work before that? | S-20261121-002, S-20261102-002, S-20261126-001, S-20261122-002, S-20261109-001 |
+| word-order | 42 | 2026-11-28 | How long have you been working at this company, and where did you work before that? | S-20261121-002, S-20261102-002, S-20261126-001, S-20261109-001, S-20261122-002 |

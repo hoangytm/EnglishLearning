@@ -4,4 +4,4 @@ One current snapshot, updated in place from completed-session dates in `logs/dai
 
 | Current streak | Best streak | Last completed |
 | --- | --- | --- |
-| 48 | 48 | 2026-11-27 |
+| 49 | 49 | 2026-11-28 |
