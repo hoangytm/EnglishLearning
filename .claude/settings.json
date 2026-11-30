@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -B scripts/validate_learning.py:*)",
+      "Bash(python -B scripts/learning_records.py:*)",
+      "Bash(py -3 -B scripts/validate_learning.py:*)",
+      "Bash(py -3 -B scripts/learning_records.py:*)",
+      "Bash(python3 -B scripts/validate_learning.py:*)",
+      "Bash(python3 -B scripts/learning_records.py:*)",
+      "Bash(python --version)",
+      "Bash(py -3 --version)",
+      "Bash(python3 --version)",
+      "Bash(git status:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git pull --ff-only)",
+      "Bash(git add -- data logs)",
+      "Bash(git commit -m \"Session :*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ]
+  }
+}

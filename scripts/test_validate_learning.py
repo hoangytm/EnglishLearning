@@ -375,6 +375,25 @@ class LearningValidationTests(unittest.TestCase):
                 self.assertIn('Forward any supplied `--weekend`', entry)
         self.assertFalse((ROOT / '.github/prompts').exists())
 
+    def test_claude_code_wrappers_delegate_to_shared_skill(self):
+        skill_path = '.agents/skills/english-coach/SKILL.md'
+        claude_md = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
+        self.assertIn('@AGENTS.md', claude_md)
+        for name in ('english-coach', 'start-english', 'english-progress'):
+            entry = (ROOT / f'.claude/skills/{name}/SKILL.md').read_text(encoding='utf-8')
+            self.assertIn(f'name: {name}', entry)
+            self.assertIn('AGENTS.md', entry)
+            self.assertIn(skill_path, entry)
+            self.assertIn('in full', entry)
+            self.assertNotIn('## Prepare', entry)
+            if name != 'english-coach':
+                self.assertIn(f'Request: `{name}`.', entry)
+                self.assertIn(f'.agents/skills/{name}/SKILL.md', entry)
+                self.assertIn('disable-model-invocation: true', entry)
+            if name == 'start-english':
+                self.assertIn('Forward any supplied `--weekend`', entry)
+                self.assertIn('$ARGUMENTS', entry)
+
     def test_link_table_roundtrip_and_outside_plan_answer(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

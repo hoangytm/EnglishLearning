@@ -16,19 +16,19 @@ New questions favour the least-used agreed topics from the preceding 14 days, co
 
 When earlier errors exist, at most half the new slots, capped at 2, test a previously learned structure in a genuinely different situation and communicative purpose. With 2 new questions, at most 1 is transfer practice; the other explores a fresh situation and a different main structure. A transfer source is not reused within 14 days. These are new attempts, not reviews of the original sentence. Their source links are saved only after assessment in an optional second table in the sentence bank; old sentence rows are not rewritten. These preparation rules apply only to future plans, not existing saved lessons or due reviews.
 
-## Copilot and Codex
+## Copilot, Codex, and Claude Code
 
-Both hosts use root `AGENTS.md` and `.agents/skills/english-coach/SKILL.md`; no duplicate Skill or separate learning database is needed.
+All three hosts use root `AGENTS.md` and `.agents/skills/english-coach/SKILL.md`; no duplicate Skill or separate learning database is needed. Claude Code reads `CLAUDE.md` (which imports `AGENTS.md`) and discovers Skills only in `.claude/skills/`, so that folder holds thin wrappers pointing to the shared `.agents/skills/` files.
 
-| Action | Copilot in VS Code | Codex CLI or IDE |
-| --- | --- | --- |
-| Start or resume | `/start-english` | `$start-english` |
-| Start with weekend mode | `/start-english --weekend` | `$start-english --weekend` |
-| Weekly progress | `/english-progress` | `$english-progress` |
+| Action | Copilot in VS Code | Codex CLI or IDE | Claude Code |
+| --- | --- | --- | --- |
+| Start or resume | `/start-english` | `$start-english` | `/start-english` |
+| Start with weekend mode | `/start-english --weekend` | `$start-english --weekend` | `/start-english --weekend` |
+| Weekly progress | `/english-progress` | `$english-progress` | `/english-progress` |
 
 Plain-text `start-english` and `english-progress` requests work through the shared instructions as well. If automatic Skill discovery is disabled or unavailable, explicitly ask the agent to read `AGENTS.md` and `.agents/skills/english-coach/SKILL.md` and follow the desired workflow. Mentioning commands in a project-maintenance request does not start practice.
 
-Open the same workspace in both hosts. Copilot learning needs Agent mode with file-editing and terminal tools; Codex learning needs workspace write access and permission to execute Python. Reports need file-reading and Python execution but do not write learning data. Respect each host's approval and sandbox settings; missing permissions must be reported rather than bypassed. Do not run two learning writers concurrently. Switching hosts resumes from the shared saved lesson and assessed history, not another host's unsaved conversation.
+Open the same workspace in every host. Copilot learning needs Agent mode with file-editing and terminal tools; Codex learning needs workspace write access and permission to execute Python; Claude Code (CLI or VS Code extension) needs file-editing and Bash or PowerShell permission, and `.claude/settings.json` pre-approves the learning scripts, read-only Git checks, `git pull --ff-only`, and the session commit, while `git push` always asks. Reports need file-reading and Python execution but do not write learning data. Respect each host's approval and sandbox settings; missing permissions must be reported rather than bypassed. Do not run two learning writers concurrently. Switching hosts resumes from the shared saved lesson and assessed history, not another host's unsaved conversation.
 
 On Windows use an available Python 3.9+ launcher (`python` or `py -3`); on Linux/macOS/WSL use `python3` or `python`. Check the version and substitute that launcher in all example commands. Quote paths with spaces and use the same underlying workspace on WSL. The validator resolves its default data root from its script location; from another directory use the absolute script path, optionally with `--root` pointing to the same workspace.
 
