@@ -68,3 +68,4 @@ One row per completed session. Append only after all planned questions are done.
 | 2026-12-11 | 2 | 18 | 9 | 5 | 6 | article; preposition; verb-pattern; word-choice; collocation; tense-aspect; number-fidelity; time-preposition; word-order | 2026-12-10 (18); 2026-12-11 (25) |
 | 2026-12-12 | 2 | 18 | 6 | 6 | 8 | article; preposition; verb-pattern; word-choice; collocation; tense-aspect; number-fidelity; word-order | 2026-12-11 (25); 2026-12-12 (17) |
 | 2026-12-13 | 2 | 18 | 7 | 2 | 11 | article; preposition; verb-pattern; word-choice; collocation; tense-aspect; number-fidelity; time-preposition; word-order | 2026-12-11 (7); 2026-12-12 (17) |
+| 2026-12-19 | 0 | 20 | 9 | 2 | 9 | article; preposition; verb-pattern; word-choice; collocation; tense-aspect; time-preposition; word-order | 2026-12-12 (4); 2026-12-13 (19) |
