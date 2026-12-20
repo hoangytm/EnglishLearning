@@ -18,6 +18,7 @@ SCHEDULE_COLUMNS = (
 )
 LOG_COLUMNS = ('Date', 'New', 'Reviews', 'Correct', 'Uncertain', 'Incorrect', 'Notable errors', 'Next due')
 STREAK_COLUMNS = ('Current streak', 'Best streak', 'Last completed')
+BREAK_COLUMNS = ('Start', 'End', 'Reason')
 PATTERN_COLUMNS = ('Pattern', 'Count', 'Last seen', 'Example', 'Recent sentences')
 CATEGORY_COLUMNS = ('Category', 'Description')
 CATEGORY_NAME = re.compile(r'[a-z]+(-[a-z]+)*')
@@ -26,12 +27,14 @@ MAX_REVIEWS = 14
 FLEXIBLE_POLICY = 'flexible-17'
 DEFAULT_POLICY = 'standard-20-min2'
 WEEKEND_POLICY = 'weekend-30-min2'
+RECOVERY_POLICY = 'recovery-20'
 QUOTA_POLICIES = {
     FLEXIBLE_POLICY: (DAILY_TOTAL, MAX_REVIEWS, 'due-and-weak'),
     'standard-20': (20, 17, 'due-only'),
     'weekend-30': (30, 25, 'due-only'),
     DEFAULT_POLICY: (20, 18, 'due-only'),
     WEEKEND_POLICY: (30, 28, 'due-only'),
+    RECOVERY_POLICY: (20, 20, 'due-only'),
 }
 INTERVALS = (1, 3, 7, 14, 30, 60)
 RESULTS = ('correct', 'incorrect', 'uncertain')
@@ -128,15 +131,24 @@ def project_schedule(attempts):
     }
 
 
-def streak_snapshot(completed_dates, today):
+def break_days(breaks):
+    return {date.fromisoformat(row['Start']) + timedelta(days=offset) for row in breaks
+            for offset in range((date.fromisoformat(row['End']) - date.fromisoformat(row['Start'])).days + 1)}
+
+
+def streak_snapshot(completed_dates, today, paused=()):
+    # Paused days neither add to the streak nor interrupt it.
+    def joined(earlier, later):
+        return all(earlier + timedelta(days=offset) in paused for offset in range(1, (later - earlier).days))
+
     ordered = sorted(set(completed_dates))
     run = best = 0
     previous = None
     for completed in ordered:
-        run = run + 1 if previous and completed == previous + timedelta(days=1) else 1
+        run = run + 1 if previous and joined(previous, completed) else 1
         best = max(best, run)
         previous = completed
-    current = run if previous in (today, today - timedelta(days=1)) else 0
+    current = run if previous and joined(previous, today) else 0
     return {'Current streak': str(current), 'Best streak': str(best),
             'Last completed': previous.isoformat() if previous else '-'}
 
@@ -181,11 +193,13 @@ def load_data(root):
             raise DataError(f'{path}: plan contains text outside the question schema')
         fields['rows'] = tables[PLAN_COLUMNS]
         plans[date.fromisoformat(path.stem)] = fields
+    breaks_path = root / 'data/streak_breaks.md'
     return {
         'sentence_rows': sentence_rows, 'links': links, 'attempts': attempts, 'plans': plans,
         'schedule': read_rows(root / 'data/review_schedule.md', SCHEDULE_COLUMNS),
         'logs': read_rows(root / 'logs/daily_log.md', LOG_COLUMNS),
         'streak': read_rows(root / 'data/streak.md', STREAK_COLUMNS),
+        'breaks': read_rows(breaks_path, BREAK_COLUMNS) if breaks_path.exists() else [],
         'patterns': read_rows(root / 'data/weak_patterns.md', PATTERN_COLUMNS),
         'categories': read_rows(root / 'data/pattern_categories.md', CATEGORY_COLUMNS),
     }
@@ -353,10 +367,21 @@ def validate(data, today, require_complete=False, allow_stale_streak=False):
         if not attempts or any(integer(log[field]) != total for field, total in expected.items()):
             errors.append(f'log {value}: totals differ from actual attempts')
     completed_dates = [date.fromisoformat(value) for value in logs]
-    expected_streak = streak_snapshot(completed_dates, today)
+    paused = set()
+    for row in data.get('breaks', []):
+        start, end = date.fromisoformat(row['Start']), date.fromisoformat(row['End'])
+        days = break_days([row])
+        if start > end or end >= today:
+            errors.append(f'streak break {start}: must end on or after its start and before today')
+        if days & paused:
+            errors.append(f'streak break {start}: overlaps another break')
+        if days & set(completed_dates):
+            errors.append(f'streak break {start}: contains a completed day')
+        paused |= days
+    expected_streak = streak_snapshot(completed_dates, today, paused)
     if data['streak'] != [expected_streak]:
         if (allow_stale_streak and completed_dates and expected_streak['Current streak'] == '0'
-                and data['streak'] == [streak_snapshot(completed_dates, max(completed_dates))]):
+                and data['streak'] == [streak_snapshot(completed_dates, max(completed_dates), paused)]):
             warnings.append('streak snapshot is stale after missed days; report computes streak from completed dates without writing')
         else:
             errors.append(f'streak: expected {expected_streak}')
@@ -366,7 +391,7 @@ def validate(data, today, require_complete=False, allow_stale_streak=False):
     return errors, warnings
 
 
-def progress_report(data, today, weekend=False):
+def progress_report(data, today, weekend=False, recovery=False):
     def period(start, end):
         attempts = [row for row in data['attempts'] if start <= id_date(row['Attempt'], 'A') <= end]
         stats = {}
@@ -383,13 +408,14 @@ def progress_report(data, today, weekend=False):
 
     start = today - timedelta(days=6)
     due, _ = review_candidates(data['schedule'], today)
-    policy = WEEKEND_POLICY if weekend else DEFAULT_POLICY
+    policy = RECOVERY_POLICY if recovery else WEEKEND_POLICY if weekend else DEFAULT_POLICY
     total, capacity, _ = QUOTA_POLICIES[policy]
     review_target = min(capacity, len(due))
     return {
         'as_of': str(today), 'current_week': period(start, today),
         'previous_week': period(start - timedelta(days=7), start - timedelta(days=1)),
-        'streak': streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']], today),
+        'streak': streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']], today,
+                                  break_days(data.get('breaks', []))),
         'due_count': len(due),
         'overdue_count': sum(date.fromisoformat(row['Next review']) < today for row in due),
         'due_ids': [row['Sentence ID'] for row in due],
@@ -407,7 +433,9 @@ def main():
     parser.add_argument('--date', type=date.fromisoformat, default=date.today(), help='Learner local date, YYYY-MM-DD')
     parser.add_argument('--require-complete', action='store_true', help='Require every row of today\'s plan to have a real assessed attempt')
     parser.add_argument('--report', action='store_true', help='Print JSON metrics for the last 7 days and preceding 7 days')
-    parser.add_argument('--weekend', action='store_true', help='Propose 30 questions with at least 5 new instead of 20 with at least 3 new')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--weekend', action='store_true', help='Propose 30 questions with at least 2 new instead of 20')
+    mode.add_argument('--recovery', action='store_true', help='Propose 20 due reviews; new questions only fill a shortage')
     args = parser.parse_args()
     try:
         data = load_data(args.root)
@@ -418,7 +446,7 @@ def main():
     if args.report:
         output = {'valid': not errors, 'errors': errors, 'warnings': warnings}
         if not errors:
-            output['report'] = progress_report(data, args.date, weekend=args.weekend)
+            output['report'] = progress_report(data, args.date, weekend=args.weekend, recovery=args.recovery)
         print(json.dumps(output, ensure_ascii=True, indent=2))
     else:
         for issue in errors:

@@ -160,6 +160,21 @@ class LearningValidationTests(unittest.TestCase):
         completed.append(TODAY)
         self.assertEqual('2', streak_snapshot(completed, TODAY)['Current streak'])
 
+    def test_streak_breaks_bridge_only_fully_excused_gaps(self):
+        days = [date(2026, 10, 10), date(2026, 10, 11), date(2026, 10, 14)]
+        paused = {date(2026, 10, 12), date(2026, 10, 13)}
+        self.assertEqual('3', streak_snapshot(days, days[-1], paused)['Current streak'])
+        self.assertEqual('2', streak_snapshot(days[:2], days[-1], paused)['Current streak'])
+        self.assertEqual('1', streak_snapshot(days, days[-1], {date(2026, 10, 12)})['Current streak'])
+
+    def test_recovery_proposal_is_review_only_and_fills_shortages(self):
+        rows = [{'Sentence ID': f'S-20261010-{n:03}', 'Next review': '2026-10-11', 'Level': '0',
+                 'Latest result': 'incorrect'} for n in range(1, 26)]
+        for due, reviews in ((25, 20), (20, 20), (6, 6)):
+            self.data['schedule'] = rows[:due]
+            self.assertEqual({'new': 20 - reviews, 'reviews': reviews, 'policy': 'recovery-20'},
+                             progress_report(self.data, TODAY, recovery=True)['quota_proposal'])
+
     def test_report_separates_new_reviews_and_empty_periods(self):
         report = progress_report(self.data, TODAY)
         self.assertEqual(7, report['current_week']['new']['attempts'])
