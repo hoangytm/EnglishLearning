@@ -4,29 +4,9 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 
 | Sentence ID | Level | Status | Latest result | Last studied | Next review | Correct | Incorrect | Uncertain | Reviews |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-20261013-004 | 4 | mastered | correct | 2026-11-12 | 2026-12-12 | 3 | 1 | 4 | 7 |
-| S-20261024-011 | 3 | reviewing | correct | 2026-11-28 | 2026-12-12 | 4 | 4 | 0 | 7 |
-| S-20261114-002 | 3 | reviewing | correct | 2026-11-28 | 2026-12-12 | 2 | 4 | 0 | 5 |
-| S-20261120-001 | 3 | reviewing | correct | 2026-11-28 | 2026-12-12 | 2 | 0 | 0 | 1 |
 | S-20261011-006 | 4 | mastered | correct | 2026-11-13 | 2026-12-13 | 4 | 2 | 0 | 5 |
-| S-20261012-002 | 2 | reviewing | correct | 2026-12-06 | 2026-12-13 | 4 | 1 | 1 | 5 |
-| S-20261016-001 | 3 | reviewing | correct | 2026-11-29 | 2026-12-13 | 5 | 5 | 0 | 9 |
-| S-20261017-002 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 4 | 8 | 0 | 11 |
-| S-20261017-003 | 2 | reviewing | correct | 2026-12-06 | 2026-12-13 | 5 | 3 | 2 | 9 |
 | S-20261018-001 | 4 | mastered | correct | 2026-11-13 | 2026-12-13 | 3 | 3 | 0 | 5 |
-| S-20261020-005 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 4 | 11 | 0 | 14 |
-| S-20261021-001 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 4 | 6 | 0 | 9 |
-| S-20261025-005 | 3 | reviewing | correct | 2026-11-29 | 2026-12-13 | 4 | 6 | 1 | 10 |
-| S-20261108-006 | 2 | reviewing | correct | 2026-12-06 | 2026-12-13 | 3 | 3 | 0 | 5 |
-| S-20261111-001 | 3 | reviewing | correct | 2026-11-29 | 2026-12-13 | 2 | 2 | 2 | 5 |
-| S-20261114-001 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 2 | 1 | 3 | 5 |
 | S-20261116-001 | 3 | reviewing | correct | 2026-11-29 | 2026-12-13 | 2 | 0 | 2 | 3 |
-| S-20261129-002 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 1 | 1 | 1 | 2 |
-| S-20261130-001 | 2 | reviewing | correct | 2026-12-06 | 2026-12-13 | 1 | 3 | 0 | 3 |
-| S-20261203-002 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 0 | 1 | 2 | 2 |
-| S-20261210-001 | 1 | learning | uncertain | 2026-12-10 | 2026-12-13 | 0 | 0 | 1 | 0 |
-| S-20261212-001 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 0 | 1 | 0 | 0 |
-| S-20261212-002 | 0 | learning | incorrect | 2026-12-12 | 2026-12-13 | 0 | 1 | 0 | 0 |
 | S-20261011-009 | 3 | reviewing | correct | 2026-11-30 | 2026-12-14 | 6 | 4 | 2 | 11 |
 | S-20261011-016 | 2 | reviewing | correct | 2026-12-07 | 2026-12-14 | 4 | 0 | 1 | 4 |
 | S-20261012-009 | 4 | mastered | correct | 2026-11-14 | 2026-12-14 | 4 | 2 | 0 | 5 |
@@ -129,9 +109,19 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261208-002 | 0 | learning | incorrect | 2026-12-19 | 2026-12-20 | 0 | 3 | 0 | 2 |
 | S-20261209-002 | 0 | learning | incorrect | 2026-12-19 | 2026-12-20 | 0 | 1 | 1 | 1 |
 | S-20261013-005 | 4 | mastered | correct | 2026-11-21 | 2026-12-21 | 4 | 2 | 2 | 7 |
+| S-20261017-002 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 4 | 9 | 0 | 12 |
 | S-20261018-010 | 4 | mastered | correct | 2026-11-21 | 2026-12-21 | 4 | 2 | 0 | 5 |
+| S-20261020-005 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 4 | 12 | 0 | 15 |
+| S-20261021-001 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 4 | 7 | 0 | 10 |
 | S-20261028-001 | 3 | reviewing | correct | 2026-12-07 | 2026-12-21 | 4 | 5 | 1 | 9 |
 | S-20261108-001 | 3 | reviewing | correct | 2026-12-07 | 2026-12-21 | 3 | 4 | 2 | 8 |
+| S-20261108-006 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 3 | 4 | 0 | 6 |
+| S-20261111-001 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 2 | 3 | 2 | 6 |
+| S-20261114-001 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 2 | 2 | 3 | 6 |
+| S-20261130-001 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 1 | 4 | 0 | 4 |
+| S-20261203-002 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 0 | 2 | 2 | 3 |
+| S-20261212-001 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 0 | 2 | 0 | 1 |
+| S-20261212-002 | 0 | learning | incorrect | 2026-12-20 | 2026-12-21 | 0 | 2 | 0 | 1 |
 | S-20261016-003 | 4 | mastered | correct | 2026-11-22 | 2026-12-22 | 3 | 1 | 4 | 7 |
 | S-20261018-007 | 4 | mastered | correct | 2026-11-22 | 2026-12-22 | 4 | 2 | 1 | 6 |
 | S-20261020-003 | 3 | reviewing | correct | 2026-12-08 | 2026-12-22 | 5 | 8 | 1 | 13 |
@@ -145,6 +135,7 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261018-003 | 4 | mastered | correct | 2026-11-23 | 2026-12-23 | 4 | 6 | 0 | 9 |
 | S-20261030-001 | 4 | mastered | correct | 2026-11-23 | 2026-12-23 | 3 | 1 | 0 | 3 |
 | S-20261117-002 | 3 | reviewing | correct | 2026-12-09 | 2026-12-23 | 3 | 6 | 0 | 8 |
+| S-20261129-002 | 1 | learning | uncertain | 2026-12-20 | 2026-12-23 | 1 | 1 | 2 | 3 |
 | S-20261119-002 | 3 | reviewing | correct | 2026-12-10 | 2026-12-24 | 3 | 5 | 0 | 7 |
 | S-20261128-001 | 3 | reviewing | correct | 2026-12-10 | 2026-12-24 | 2 | 3 | 0 | 4 |
 | S-20261013-009 | 4 | mastered | correct | 2026-11-25 | 2026-12-25 | 5 | 5 | 0 | 9 |
@@ -161,6 +152,7 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261201-002 | 3 | reviewing | correct | 2026-12-12 | 2026-12-26 | 2 | 1 | 0 | 2 |
 | S-20261025-003 | 4 | mastered | correct | 2026-11-27 | 2026-12-27 | 4 | 2 | 0 | 5 |
 | S-20261030-002 | 4 | mastered | correct | 2026-11-27 | 2026-12-27 | 3 | 2 | 1 | 5 |
+| S-20261210-001 | 2 | reviewing | correct | 2026-12-20 | 2026-12-27 | 1 | 0 | 1 | 1 |
 | S-20261015-003 | 4 | mastered | correct | 2026-11-28 | 2026-12-28 | 4 | 3 | 3 | 9 |
 | S-20261014-002 | 4 | mastered | correct | 2026-11-29 | 2026-12-29 | 5 | 1 | 0 | 5 |
 | S-20261014-005 | 4 | mastered | correct | 2026-11-29 | 2026-12-29 | 5 | 3 | 2 | 9 |
@@ -174,7 +166,9 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261018-004 | 3 | reviewing | correct | 2026-12-19 | 2027-01-02 | 6 | 7 | 0 | 12 |
 | S-20261104-002 | 3 | reviewing | correct | 2026-12-19 | 2027-01-02 | 4 | 11 | 0 | 14 |
 | S-20261105-002 | 3 | reviewing | correct | 2026-12-19 | 2027-01-02 | 5 | 5 | 0 | 9 |
+| S-20261012-002 | 3 | reviewing | correct | 2026-12-20 | 2027-01-03 | 5 | 1 | 1 | 6 |
 | S-20261013-002 | 4 | mastered | correct | 2026-12-04 | 2027-01-03 | 5 | 5 | 1 | 10 |
+| S-20261017-003 | 3 | reviewing | correct | 2026-12-20 | 2027-01-03 | 6 | 3 | 2 | 10 |
 | S-20261110-002 | 4 | mastered | correct | 2026-12-04 | 2027-01-03 | 3 | 0 | 0 | 2 |
 | S-20261016-004 | 4 | mastered | correct | 2026-12-05 | 2027-01-04 | 5 | 2 | 0 | 6 |
 | S-20261101-001 | 4 | mastered | correct | 2026-12-05 | 2027-01-04 | 4 | 2 | 0 | 5 |
@@ -198,6 +192,11 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261021-003 | 4 | mastered | correct | 2026-12-19 | 2027-01-18 | 5 | 6 | 0 | 10 |
 | S-20261113-001 | 4 | mastered | correct | 2026-12-19 | 2027-01-18 | 3 | 3 | 0 | 5 |
 | S-20261117-001 | 4 | mastered | correct | 2026-12-19 | 2027-01-18 | 3 | 1 | 0 | 3 |
+| S-20261016-001 | 4 | mastered | correct | 2026-12-20 | 2027-01-19 | 6 | 5 | 0 | 10 |
+| S-20261024-011 | 4 | mastered | correct | 2026-12-20 | 2027-01-19 | 5 | 4 | 0 | 8 |
+| S-20261025-005 | 4 | mastered | correct | 2026-12-20 | 2027-01-19 | 5 | 6 | 1 | 11 |
+| S-20261114-002 | 4 | mastered | correct | 2026-12-20 | 2027-01-19 | 3 | 4 | 0 | 6 |
+| S-20261120-001 | 4 | mastered | correct | 2026-12-20 | 2027-01-19 | 3 | 0 | 0 | 2 |
 | S-20261011-003 | 5 | mastered | correct | 2026-12-02 | 2027-01-31 | 4 | 0 | 0 | 3 |
 | S-20261011-011 | 5 | mastered | correct | 2026-12-02 | 2027-01-31 | 4 | 0 | 0 | 3 |
 | S-20261011-012 | 5 | mastered | correct | 2026-12-02 | 2027-01-31 | 4 | 0 | 0 | 3 |
@@ -218,3 +217,4 @@ One row per `sentence_id`, sorted by `Next review` then ID, so due items are alw
 | S-20261011-004 | 5 | mastered | correct | 2026-12-19 | 2027-02-17 | 5 | 1 | 0 | 5 |
 | S-20261011-014 | 5 | mastered | correct | 2026-12-19 | 2027-02-17 | 5 | 1 | 0 | 5 |
 | S-20261013-001 | 5 | mastered | correct | 2026-12-19 | 2027-02-17 | 4 | 6 | 0 | 9 |
+| S-20261013-004 | 5 | mastered | correct | 2026-12-20 | 2027-02-18 | 4 | 1 | 4 | 8 |
