@@ -29,6 +29,7 @@ Learning records are Markdown tables, one row per record. Dates are encoded in I
 - `data/history/lessons/YYYY-MM-DD.md`: the immutable daily question plan, except for **Cancel an unassessed plan** below; prepared before the first sentence, it is not evidence of study or recall and contains no answers or hints.
 - `logs/daily_log.md`: one row per completed session.
 - `data/streak.md`: one current snapshot of consecutive completed learning days, rebuilt from `logs/daily_log.md`.
+- `data/streak_breaks.md`: rest periods the learner explicitly asked to excuse; they neither add to nor interrupt the streak. Absent until first used.
 - `scripts/validate_learning.py`: read-only data checks and rolling weekly metrics; requires Python 3.9 or newer and no third-party packages.
 - `scripts/learning_records.py`: the only writer for attempts, sentence bank, schedule, weak patterns, completion log, and streak. It validates before and after every write and rolls back on failure.
 
@@ -68,6 +69,7 @@ For `start-english` and any daily-session start, do this before reading learning
 
 - When the user starts a daily session (for example, "start today's lesson", "help me study English", or "start today's 20 questions"), first complete **Sync with git before learning**, then read before asking anything: `learner_profile.md`, `weak_patterns.md`, `pattern_categories.md`, `streak.md`, the last rows of `daily_log.md`, the top of `review_schedule.md` (rows due up to today plus a few after), and the current month's `sentences/` and `history/` files. Run `refresh-streak` first, so a missed day is reflected before learning starts.
 - Recognise `start-english --weekend` in any host (including `/start-english --weekend`, `$start-english --weekend`, `$english-coach start-english --weekend`, and `/english-coach start-english --weekend`). In chat, also accept `-- weekend` as `--weekend`. This explicitly selects the 30-question mode for a new plan on any calendar day; never enable it just because today is Saturday or Sunday. Without the flag, use the 20-question mode.
+- **Recovery mode:** when `learner_profile.md` has `Session mode: recovery`, or the learner asks for a review-only session, pass `--recovery` instead of `--weekend` to the report. An explicit `--weekend` request applies to that day only. Set or clear the profile field only when the learner says so. Once the due count at the start of a session is 20 or fewer, ask whether to return to the standard mode; never switch silently.
 - Do not read older month files in full. Search them by ID only when a review needs a sentence's text or previous answers.
 - If today's session is already recorded as completed in `daily_log.md`, report that it is complete rather than regenerating a lesson or recording another completion.
 - If the learner profile is unset, use the default work-communication context to prepare the lesson without blocking its creation. Offer to fill in the profile later; record only what the learner states.
@@ -93,6 +95,7 @@ For `start-english` and any daily-session start, do this before reading learning
 - Choose all new questions using the new-sentence rules and the diversity check below before saving, checking both the bank and saved plans as well as the planned batch. The validator rejects exact Vietnamese repeats (ignoring case, punctuation, and spacing); it does not assess semantic similarity, practical usefulness, or topic balance. Perform those checks yourself; a passing validator is not evidence of diversity. Choose reviews only from real assessed sentences using the review rules below; never from an unassessed draft plan.
 - Every new default plan has 20 questions: reserve 2 new slots and prioritise distinct sentences due at the start of the day for the remaining 18 slots. `Review target` = min(18, due pool size); `New target` = 20 minus `Review target`; `Unavailable reviews` = 18 minus `Review target`. With enough due sentences, use exactly 2 new and 18 reviews. If reviews are insufficient, their unused slots become new sentences.
 - For an explicitly requested `--weekend` plan, use 30 questions: reserve 2 new slots and prioritise due reviews for the remaining 28 slots. `Review target` = min(28, due pool size); `New target` = 30 minus `Review target`; `Unavailable reviews` = 28 minus `Review target`. This guarantees at least 2 new (exactly 2 when 28 or more reviews are due); any review shortage becomes new sentences. Freeze either mode's targets for this session, even if the schedule later changes after answers.
+- For a recovery plan (see **Recovery mode**), use 20 questions with no reserved new slots: `Review target` = min(20, due pool size); `New target` = `Unavailable reviews` = 20 minus `Review target`. Save `Quota policy: recovery-20`.
 - Add `Review selection: due-only` and `Quota policy: standard-20-min2` (default) or `Quota policy: weekend-30-min2` (with the flag) to new plans; use the report's exact split. To reconstruct an already-started day without a plan, keep 7 + 10 and the legacy all-earlier-sentences policy rather than retroactively applying the new rules; leave both optional fields absent and retain its real attempts. Older saved plans (7 + 10, an approved 5 + 12, `flexible-17` with `due-and-weak`, `standard-20`, or `weekend-30`) stay valid and unchanged under their original quotas.
 - Store the date, targets, and an ordered table with columns `Order | Type | Sentence ID | Vietnamese`. Use `new` or `review` for `Type`. Do not store English translations, structures, learner answers, results, or explanations in the plan. Do not show the full question list in chat; only present the current sentence.
 - Run the validator on the saved plan; do not start an invalid or incomplete plan. It checks order, unique IDs, row counts, new-before-review order, review eligibility, and that reconstructed rows match the existing history.
@@ -104,11 +107,11 @@ Plan format (placeholders below describe the schema, not learning records):
 # Lesson YYYY-MM-DD
 
 - Lesson date: YYYY-MM-DD
-- New target: <total minus review target; at least 2 in either mode>
-- Review target: <due pool capped at 18, or 28 with --weekend>
+- New target: <total minus review target; at least 2 except in recovery mode>
+- Review target: <due pool capped at 18, 28 with --weekend, or 20 with --recovery>
 - Unavailable reviews: <review capacity minus review target>
 - Review selection: due-only
-- Quota policy: <standard-20-min2 or weekend-30-min2>
+- Quota policy: <standard-20-min2, weekend-30-min2, or recovery-20>
 
 | Order | Type | Sentence ID | Vietnamese |
 | --- | --- | --- | --- |
@@ -148,25 +151,33 @@ For each candidate, privately identify its profile topic, real-life situation an
 
 ## Assess the response
 
-After every new or review answer, explain in Vietnamese like a teacher explaining to a student, with English sentences and phrases as examples. Be thorough about what went wrong: the learner wants to understand the rule and the word meaning, not only see a corrected answer. Use this order:
+After every new or review answer, explain briefly in Vietnamese, with English phrases as examples. The learner asked for short feedback because long explanations bury the point to remember; they will ask when they want more detail. Use this order:
 
 1. Quote the learner's exact answer and give a clear label: "incorrect", "correct but less natural/uncertain", or "correct and natural".
-2. Give a natural version a native speaker would commonly use in the likely context. State the context or register when it matters (for example, a work email versus casual conversation). Do not imply that there is only one valid native-speaker version.
-3. **Grammar and structure:** for each grammar or structure error, quote the problematic phrase, show the replacement, name the rule in plain terms, explain why it applies here and what the learner's version would mean or sound like instead, and add a common pattern to apply next time (for example, `help + object + verb`). Use roughly 3-5 sentences per main issue.
-4. **Word choice:** for each vocabulary, collocation, preposition, or register issue, say what the learner's word means, why it does not fit this context, and how the better word or phrase differs in meaning, tone, or usage. Compare similar words when useful.
-5. Explain why the suggested native-speaker phrasing fits the context. Clearly separate genuine errors from valid but less-natural or differently formal alternatives. If the learner's answer is already natural, say so and explain what works instead of inventing corrections.
-6. Give 2-3 short additional examples that reuse the corrected structure or word in different situations, each with a one-line explanation of the contrast. Finish with 1-2 takeaways to remember.
+2. Give one natural version, with the corrected parts in bold. Do not imply that it is the only valid version.
+3. **Errors:** for each genuine error, show the problematic phrase → the replacement and why, in 1-2 sentences. Put the most important error first, and say when it repeats an earlier one. When the cause is word-for-word translation, name the Vietnamese phrase and the whole English chunk to use instead.
+4. Mention a less-natural wording in one line only when it is useful, clearly separated from errors. Do not invent corrections.
+5. Give 1 short extra example for the main error and finish with one takeaway, preferably a reusable chunk.
 
-Keep the detailed explanation in chat; retain only the short `Note` in learning history. Persist the assessment immediately according to the data-update rules below.
+For a correct and natural answer, steps 1-2 plus one useful remark are enough.
+
+Keep the explanation in chat; retain only the short `Note` in learning history. Persist the assessment immediately according to the data-update rules below.
 
 After a successful `record`, include a compact Vietnamese footer with progress, current level, cumulative review attempts, cumulative incorrect attempts, and next review date. Use `progress` and the `schedule` fields `Level`, `Reviews`, `Incorrect`, and `Next review` from that command's JSON output, including the just-assessed attempt. `Reviews` excludes the initial `new` attempt; `Incorrect` counts incorrect results from both new and review attempts, not uncertain results. Never infer these counts from the lesson plan. Use this format: `Tiến độ: X/Y; Level: L; Đã ôn: N lần; Sai: M lần; Ôn lại: YYYY-MM-DD`. Place it before the continuation line or final-session summary. Follow-up explanations about the same sentence reuse its saved counts without recording another attempt.
 
+## Rewrite after a correction
+
+- After an `incorrect` or `uncertain` answer has been recorded, ask the learner to type the whole corrected sentence themselves, preferably from memory without looking back at the model. End that message with exactly this line instead of the `1` line: `Viết lại cả câu đúng nhé (cố gắng không nhìn lại đáp án).` Correct and natural answers need no rewrite.
+- Check the rewrite in 1-3 lines: confirm it, or point out only what is still wrong and show the corrected phrase. Accept any correct variant, and ignore capitalisation and punctuation. Ask for at most one more try, then end with the `1` line below.
+- If the learner types `1` instead of rewriting, move on without insisting. If they ask a question first, answer it, then ask for the rewrite again.
+- A rewrite is practice after seeing the answer, not recall: never record it or change the result, counts, level, or schedule because of it.
+
 ## Pause before the next sentence
 
-- Do not include the next Vietnamese sentence in the same message as an assessment. When questions remain, end the message with exactly this line and nothing after it: `Gõ 1 để sang câu tiếp theo.` Never ask the learner to type "tiếp", "next", or any other word; the learner continues by typing only `1`. Then wait for the learner's response.
+- Do not include the next Vietnamese sentence in the same message as an assessment. When questions remain and no rewrite is pending, end the message with exactly this line and nothing after it: `Gõ 1 để sang câu tiếp theo.` Never ask the learner to type "tiếp", "next", or any other word; the learner continues by typing only `1`. Then wait for the learner's response.
 - If the learner asks a follow-up question, clarify the same answer, end with the same line, and wait again. Treat `1` (also "tiep", "tiếp", "next", or "OK") as the learner being ready and present the next sentence immediately, without asking for further confirmation. This pause does not abandon the planned session.
 - Follow-up discussion or repeating the correction after seeing it is not a new recall attempt: do not append another assessed attempt or change counts or levels for it.
-- After the final planned answer, provide the explanation and the completed-session summary; there is no next sentence to wait for.
+- After the final planned answer, finish any rewrite first, then provide the completed-session summary; there is no next sentence to wait for.
 
 Do not treat a stylistic choice as an error. Accept natural alternatives unless the context makes their meaning incorrect.
 
@@ -211,6 +222,7 @@ python -B scripts/learning_records.py record --date YYYY-MM-DD --sentence <ID> -
 
 - A day qualifies only after every row in the saved daily lesson plan has a matching assessed attempt and its completed-session row has been saved in `logs/daily_log.md`. A shortage of eligible reviews does not prevent completion. Partial sessions, explanations, and follow-up questions do not count.
 - Use the learner's local calendar date (the current date in the conversation unless the learner specifies otherwise), not elapsed 24-hour periods or UTC dates.
+- Only when the learner explicitly asks to keep the streak through past rest days, run `python -B scripts/learning_records.py add-break --date YYYY-MM-DD --start <first rest day> --end <last rest day> --reason <what the learner said>`. The days stay recorded as not studied: the streak keeps its number and does not count them. Never offer dates the learner did not rest, excuse today or future days, or add a break on your own initiative.
 - `refresh-streak` and `complete` rebuild `data/streak.md` from the log. Never edit the streak file by hand or create log entries to fill gaps.
 
 ## Complete the session

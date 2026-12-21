@@ -63,6 +63,7 @@ The two thin entry-point Skills (`.agents/skills/start-english`, `.agents/skills
 - `data/history/YYYY-MM.md`: append-only, one row per assessed answer (including your first answer).
 - `data/history/lessons/YYYY-MM-DD.md`: a saved daily question plan, with no answers or assessment results.
 - `logs/daily_log.md`: one row per completed learning session.
+- `data/streak_breaks.md`: rest days excused at the learner's request (`add-break`); they neither add to nor interrupt the streak.
 - `data/streak.md`: current and best streaks of consecutive completed learning days, shown at the end of each session. Each day counts once; incomplete sessions do not count.
 - `.agents/skills/english-coach/SKILL.md`: the assistant workflow (single source of truth for the rules).
 - `.agents/skills/start-english/` and `.agents/skills/english-progress/`: entry points for both hosts (`/start-english`, `/english-progress` in Copilot; `$start-english`, `$english-progress` in Codex) that delegate to `english-coach`.

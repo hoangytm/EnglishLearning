@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 import learning_records
-from learning_records import RecordError, complete_session, record_attempt, refresh_streak, session_status
+from learning_records import RecordError, add_break, complete_session, record_attempt, refresh_streak, session_status
 from test_validate_learning import ROOT, sample_data, write_fixture
 from validate_learning import load_data, validate
 
@@ -142,7 +142,8 @@ class LearningRecordsTests(unittest.TestCase):
 
     def test_new_quota_sessions_resume_and_complete_with_saved_targets(self):
         for policy, total, capacity in (('standard-20', 20, 17), ('weekend-30', 30, 25),
-                                        ('standard-20-min2', 20, 18), ('weekend-30-min2', 30, 28)):
+                                        ('standard-20-min2', 20, 18), ('weekend-30-min2', 30, 28),
+                                        ('recovery-20', 20, 20)):
             with self.subTest(policy=policy), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 data = sample_data()
@@ -196,6 +197,25 @@ class LearningRecordsTests(unittest.TestCase):
         self.assertTrue((self.root / 'data/sentences/2026-11.md').read_text(encoding='utf-8').startswith('# Sentences 2026-11'))
         self.assertTrue((self.root / 'data/history/2026-11.md').exists())
         self.assertEqual([], validate(load_data(self.root), later)[0])
+
+    def test_break_preserves_streak_without_counting_rest_days(self):
+        data = sample_data()
+        (self.root / f'data/history/lessons/{NEXT}.md').unlink()
+        write_fixture(self.root, data)
+        today = date(2026, 10, 15)
+        before = snapshot(self.root)
+        for start, end, reason in ((11, 14, 'overlaps a completed day'), (12, 15, 'includes today'),
+                                   (14, 12, 'reversed'), (12, 14, ' ')):
+            with self.assertRaises(RecordError):
+                add_break(self.root, today, date(2026, 10, start), date(2026, 10, end), reason)
+        self.assertEqual(before, snapshot(self.root))
+        output = add_break(self.root, today, date(2026, 10, 12), date(2026, 10, 14), 'Burnout')
+        self.assertEqual({'Current streak': '1', 'Best streak': '1', 'Last completed': '2026-10-11'}, output['streak'])
+        self.assertEqual([], validate(load_data(self.root), today)[0])
+        with self.assertRaisesRegex(RecordError, 'overlaps another break'):
+            add_break(self.root, today, date(2026, 10, 14), date(2026, 10, 14), 'again')
+        self.assertFalse(refresh_streak(self.root, today)['changed'])
+        self.assertEqual('0', refresh_streak(self.root, date(2026, 10, 17))['streak']['Current streak'])
 
     def test_cli_status_and_record(self):
         script = str(ROOT / 'scripts/learning_records.py')

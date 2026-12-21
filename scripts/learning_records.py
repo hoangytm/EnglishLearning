@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 from validate_learning import (
-    ATTEMPT_COLUMNS, CATEGORY_COLUMNS, CATEGORY_NAME, LINK_COLUMNS, LOG_COLUMNS, PATTERN_COLUMNS, RESULTS,
-    SCHEDULE_COLUMNS, SENTENCE_COLUMNS, STREAK_COLUMNS, id_date, load_data, project_schedule, streak_snapshot,
+    ATTEMPT_COLUMNS, BREAK_COLUMNS, CATEGORY_COLUMNS, CATEGORY_NAME, LINK_COLUMNS, LOG_COLUMNS, PATTERN_COLUMNS, RESULTS,
+    SCHEDULE_COLUMNS, SENTENCE_COLUMNS, STREAK_COLUMNS, break_days, id_date, load_data, project_schedule, streak_snapshot,
     validate,
 )
 
@@ -22,6 +22,11 @@ SENTENCE_INTRO = (
 HISTORY_INTRO = (
     '# Answer History {month}\n\nAppend-only: one row per independently assessed attempt. Never edit '
     'existing rows. Attempt date is the date in the ID. Result: `correct`, `uncertain`, or `incorrect`.\n'
+)
+
+BREAKS_INTRO = (
+    '# Streak Breaks\n\nRest periods the learner explicitly asked to excuse. These days were not studied: they do not '
+    'add to the streak or interrupt it. Written only by `scripts/learning_records.py add-break`.\n'
 )
 
 
@@ -140,7 +145,7 @@ def session_status(root, today):
 
 def refresh_streak(root, today):
     data = load_data(root)
-    streak = streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']], today)
+    streak = streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']], today, break_days(data['breaks']))
     changed = data['streak'] != [streak]
     if changed:
         changes = Changes(root)
@@ -148,6 +153,20 @@ def refresh_streak(root, today):
         changes.commit(lambda: [])
     errors = check_errors(root, today)
     return {'ok': not errors, 'changed': changed, 'streak': streak, 'errors': errors}
+
+
+def add_break(root, today, start, end, reason):
+    if not str(reason or '').strip():
+        raise RecordError('a break reason stated by the learner is required')
+    data = load_data(root)
+    breaks = sorted(data['breaks'] + [{'Start': str(start), 'End': str(end), 'Reason': cell(reason)}],
+                    key=lambda row: row['Start'])
+    streak = streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']], today, break_days(breaks))
+    changes = Changes(root)
+    changes.table('data/streak_breaks.md', BREAK_COLUMNS, breaks, BREAKS_INTRO)
+    changes.table('data/streak.md', STREAK_COLUMNS, [streak])
+    changes.commit(lambda: check_errors(root, today))
+    return {'ok': True, 'breaks': breaks, 'streak': streak}
 
 
 def record_attempt(root, today, sentence_id, kind, answer, result, note='-', standard=None,
@@ -271,7 +290,8 @@ def complete_session(root, today, notable=None):
            'Reviews': str(sum(row['Type'] == 'review' for row in attempts)), 'Correct': str(counts['correct']),
            'Uncertain': str(counts['uncertain']), 'Incorrect': str(counts['incorrect']), 'Notable errors': cell(notable),
            'Next due': '; '.join(f'{day} ({upcoming[day]})' for day in sorted(upcoming)[:2]) or '-'}
-    streak = streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']] + [today], today)
+    streak = streak_snapshot([date.fromisoformat(row['Date']) for row in data['logs']] + [today], today,
+                             break_days(data['breaks']))
     changes = Changes(root)
     changes.table('logs/daily_log.md', LOG_COLUMNS, data['logs'] + [log])
     changes.table('data/streak.md', STREAK_COLUMNS, [streak])
@@ -285,6 +305,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     for name, text in (('status', 'Read-only progress and next planned question'),
                        ('refresh-streak', 'Rebuild data/streak.md from completed sessions'),
+                       ('add-break', 'Excuse past rest days the learner asked to keep out of the streak'),
                        ('record', 'Append one assessed attempt and update derived records'),
                        ('add-category', 'Add an error category that no existing one fits'),
                        ('complete', 'Log a fully assessed session and rebuild the streak')):
@@ -305,6 +326,10 @@ def main():
         if name == 'add-category':
             command.add_argument('--name', required=True, help='Lowercase words joined by hyphens')
             command.add_argument('--description', required=True)
+        if name == 'add-break':
+            command.add_argument('--start', type=date.fromisoformat, required=True, help='First rest day')
+            command.add_argument('--end', type=date.fromisoformat, required=True, help='Last rest day, before --date')
+            command.add_argument('--reason', required=True)
         if name == 'complete':
             command.add_argument('--notable', help='Notable errors; defaults to patterns seen today')
     args = parser.parse_args()
@@ -313,6 +338,8 @@ def main():
             output = session_status(args.root, args.date)
         elif args.command == 'refresh-streak':
             output = refresh_streak(args.root, args.date)
+        elif args.command == 'add-break':
+            output = add_break(args.root, args.date, args.start, args.end, args.reason)
         elif args.command == 'record':
             output = record_attempt(args.root, args.date, args.sentence, args.type, args.answer, args.result,
                                     args.note, args.standard, args.structures, args.topic, args.related, args.pattern)
